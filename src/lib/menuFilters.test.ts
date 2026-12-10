@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DIETARY_FILTERS,
   avoidsSelectedAllergens,
+  countDietaryFilterMatches,
   filterMenuItems,
   labelForAllergen,
   labelForDietary,
@@ -70,6 +71,35 @@ describe('combined menu filters', () => {
     expect(filterMenuItems(items, { category: 'drinks' }).map((item) => item.id)).toEqual(['drink', 'unknown']);
     expect(filterMenuItems(items, { category: 'drinks', dietaryFilters: [vegan] }).map((item) => item.id)).toEqual(['drink', 'unknown']);
     expect(filterMenuItems(items, { category: 'drinks', avoidAllergens: ['milk'] }).map((item) => item.id)).toEqual(['drink']);
+  });
+});
+
+describe('dietary filter match counts', () => {
+  const items = [
+    { id: 'vegetarian-brunch', category: 'brunch', dietaryTags: ['vegetarian'], allergens: ['eggs'] },
+    { id: 'plant-based-brunch', category: 'brunch', dietaryTags: ['vegetarian', 'vegan'], allergens: [] },
+    { id: 'plant-based-drink', category: 'drinks', dietaryTags: ['vegan'], allergens: [] },
+  ];
+
+  it('counts matching items while respecting the category and other selected filters', () => {
+    expect(countDietaryFilterMatches(items, {
+      category: 'brunch',
+      dietaryFilters: [vegan],
+    })).toEqual({ vegetarian: 1, vegan: 1, 'gluten-free': 0 });
+  });
+
+  it('returns zero counts when the selected filters have no matches', () => {
+    expect(countDietaryFilterMatches(items, {
+      category: 'drinks',
+      dietaryFilters: [glutenFree],
+    })).toEqual({ vegetarian: 0, vegan: 0, 'gluten-free': 0 });
+  });
+
+  it('returns an empty result when no item satisfies every selected filter', () => {
+    expect(filterMenuItems(items, {
+      category: 'brunch',
+      dietaryFilters: [vegan, glutenFree],
+    })).toEqual([]);
   });
 });
 

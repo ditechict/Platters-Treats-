@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { CAFE_MENU, MENU_CATEGORIES } from '@/lib/cafeMenu';
 import {
   ALLERGEN_LABELS,
+  countDietaryFilterMatches,
   DIETARY_FILTERS,
   filterMenuItems,
   labelForAllergen,
@@ -37,14 +38,11 @@ const InteractiveMenu = () => {
   );
 
   const dietaryMatchCounts = useMemo(
-    () => Object.fromEntries(DIETARY_FILTERS.map((filter) => [
-      filter.key,
-      filterMenuItems(CAFE_MENU, {
-        category: selectedCategory,
-        dietaryFilters: [...dietaryFilters.filter((active) => active.key !== filter.key), filter],
-        avoidAllergens: avoidedAllergens,
-      }).length,
-    ])),
+    () => countDietaryFilterMatches(CAFE_MENU, {
+      category: selectedCategory,
+      dietaryFilters,
+      avoidAllergens: avoidedAllergens,
+    }),
     [selectedCategory, dietaryFilters, avoidedAllergens],
   );
 
@@ -119,6 +117,7 @@ const InteractiveMenu = () => {
             <div className="mt-3 flex flex-wrap gap-2">
               {DIETARY_FILTERS.map((filter) => {
                 const active = selectedDietary.includes(filter.key);
+                const matchCount = dietaryMatchCounts[filter.key] ?? 0;
                 return (
                   <Button
                     key={filter.key}
@@ -126,13 +125,20 @@ const InteractiveMenu = () => {
                     variant={active ? 'secondary' : 'outline'}
                     size="sm"
                     aria-pressed={active}
+                    aria-label={`${filter.label}: ${matchCount} confirmed ${matchCount === 1 ? 'match' : 'matches'}`}
                     onClick={() => toggleValue(filter.key, selectedDietary, setSelectedDietary)}
                   >
                     {filter.label}
+                    <span className="ml-1 rounded-full border border-current/20 px-1.5 text-xs leading-5" aria-hidden="true">
+                      {matchCount}
+                    </span>
                   </Button>
                 );
               })}
             </div>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+              Counts show kitchen-confirmed matches for your category and other selected filters.
+            </p>
           </fieldset>
 
           <details className="mt-5 border-t border-border pt-4">
@@ -180,7 +186,7 @@ const InteractiveMenu = () => {
                     <p className="mt-1 text-sm text-muted-foreground">{category.description}</p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
                     {items.map((item) => (
                       <article key={item.id} className="flex min-w-0 flex-col rounded-sm border border-border bg-card p-4 shadow-soft md:p-6">
                         <p className="text-[0.65rem] font-medium uppercase tracking-[0.14em] text-accent md:text-xs">{category.name}</p>

@@ -86,6 +86,20 @@ export const filterMenuItems = <T extends FilterableMenuItem>(
     && avoidsSelectedAllergens(item.allergens, selection.avoidAllergens ?? []);
 });
 
+export const countDietaryFilterMatches = <T extends FilterableMenuItem>(
+  items: T[],
+  selection: MenuFilterSelection,
+) => Object.fromEntries(DIETARY_FILTERS.map((filter) => [
+  filter.key,
+  filterMenuItems(items, {
+    ...selection,
+    dietaryFilters: [
+      ...(selection.dietaryFilters ?? []).filter((active) => active.key !== filter.key),
+      filter,
+    ],
+  }).length,
+]));
+
 export const presentAllergens = (items: { allergens?: string[] | null }[]) => {
   const present = new Set<string>();
   items.forEach((item) => item.allergens?.forEach((a) => present.add(a)));

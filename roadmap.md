@@ -18,6 +18,8 @@ Approved plan: `.lovable/plan/zeren-café-catering-website-refresh-2026-11-20.md
 - [x] Add category navigation, dietary filters, allergen exclusions, and empty states
 - [x] Add per-item price fields without publishing unapproved prices
 - [x] Run filter tests and verify the interactive menu on desktop and mobile
+- [x] Use full-width dish cards on phones and show confirmed-match counts on dietary filters
+- [x] Test dietary matching, empty results, and the finished mobile layout (29 tests passed; phone preview checked)
 
 ## Vercel deployment preflight — 24 November 2026
 
